@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCHOLAR-SYNC — Scholarship Application Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#E9ECF4;
+    --ink-soft:#8E97AD;
+    --paper:#0A0D14;
+    --paper-raised:#12151F;
+    --paper-sunken:#0D0F17;
+    --seal-gold:#E0B25E;
+    --seal-gold-soft:#7A6534;
+    --eligible:#4FBE8B;
+    --hold:#E58080;
+    --line:#232838;
+    --line-strong:#343B52;
+    --glow-gold:rgba(224,178,94,0.5);
+    --glow-gold-soft:rgba(224,178,94,0.22);
+    --glow-cool:rgba(122,158,255,0.28);
+    --font-display:'Source Serif 4', serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; color-scheme:dark;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:var(--paper);
+    color:var(--ink);
+    background-image:
+      radial-gradient(680px 420px at 18% -8%, rgba(224,178,94,0.10), transparent 60%),
+      radial-gradient(560px 380px at 100% 10%, rgba(122,158,255,0.06), transparent 65%),
+      linear-gradient(var(--paper) 0%, var(--paper) 100%),
+      repeating-linear-gradient(180deg, rgba(233,236,244,0.018) 0px, rgba(233,236,244,0.018) 1px, transparent 1px, transparent 34px);
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  a{color:inherit;}
+  .site-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px;
+    border-bottom:2px solid var(--ink);
+    flex-shrink:0;
+  }
+  .wordmark{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    display:flex; align-items:center; gap:10px;
+  }
+  .wordmark .mark{
+    width:11px;height:11px;border-radius:50%;
+    border:2px solid var(--seal-gold);
+    box-shadow:0 0 8px var(--glow-gold-soft);
+  }
+  .wordmark .sub{
+    color:var(--ink-soft); font-weight:400; letter-spacing:0.08em; font-size:10.5px;
+    border-left:1px solid var(--line-strong); padding-left:10px; margin-left:2px;
+    text-transform:none;
+  }
+  .header-note{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+  }
+  main{
+    max-width:880px;
+    width:100%;
+    margin:0 auto;
+    padding:20px 24px 24px;
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    min-height:0;
+  }
+  .screen{display:none;}
+  .screen.active{display:block; animation:riseIn .5s ease both;}
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 40px;
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--ink) 0%, var(--seal-gold) 100%);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:32px;
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  .lede{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0 0 28px;
+    max-width:56ch;
+    line-height:1.55;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--seal-gold);
+    display:block;
+    margin-bottom:10px;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:6px;
+    color:var(--ink);
+  }
+  label .opt{
+    font-weight:400; color:var(--ink-soft); font-family:var(--font-body); font-size:12px;
+  }
+  input[type="text"], input[type="password"], input[type="email"], input[type="tel"],
+  input[type="date"], input[type="number"], select, textarea{
+    width:100%;
+    font-family:var(--font-body);
+    font-size:14.5px;
+    padding:10px 12px;
+    border:1px solid var(--line-strong);
+    background:var(--paper-sunken);
+    border-radius:var(--radius);
+    color:var(--ink);
+    transition:box-shadow .18s ease, border-color .18s ease;
+  }
+  input::placeholder, textarea::placeholder{color:#4B526A;}
+  select{color-scheme:dark;}
+  textarea{resize:vertical; min-height:64px;}
+  input:focus, select:focus, textarea:focus, button:focus-visible{
+    outline:none;
+    border-color:var(--seal-gold);
+    box-shadow:0 0 0 3px var(--glow-gold-soft), 0 0 14px var(--glow-gold-soft);
+  }
+  input.field-error, select.field-error{
+    border-color:var(--hold);
+    background:#1C1114;
+    box-shadow:0 0 0 3px rgba(229,128,128,0.16);
+  }
+  .field{margin-bottom:18px;}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .field-row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px;}
+  @media (max-width:620px){
+    .field-row, .field-row3{grid-template-columns:1fr;}
+    .card{padding:26px 20px;}
+    main{padding:14px 14px 16px;}
+  }
+  .check-row{display:flex; align-items:flex-start; gap:8px; margin-bottom:10px;}
+  .check-row input{width:auto; margin-top:3px;}
+  .check-row label{margin:0; font-weight:500;}
+  fieldset{border:none; padding:0; margin:0 0 26px;}
+  legend{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink);
+    border-bottom:1px solid var(--line);
+    width:100%;
+    padding-bottom:8px;
+    margin-bottom:20px;
+  }
+  .field-help{font-size:11.5px; color:var(--ink-soft); margin:-12px 0 18px;}
+  .exam-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 20px;}
+  @media (max-width:620px){.exam-grid{grid-template-columns:1fr;}}
+  .exam-item{border:1px solid var(--line); padding:12px; border-radius:var(--radius); background:var(--paper-sunken);}
+  .exam-item .check-row{margin-bottom:8px;}
+  .exam-item input[type=number]{width:100%;}
+  .btn{
+    position:relative;
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:12px 22px;
+    border-radius:var(--radius);
+    border:1px solid var(--seal-gold-soft);
+    background:linear-gradient(180deg, #E9C47C, var(--seal-gold));
+    color:#241B08;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .2s ease, opacity .15s ease;
+    box-shadow:0 0 0 rgba(224,178,94,0), 0 1px 0 rgba(0,0,0,0.2) inset;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 0 18px var(--glow-gold), 0 1px 0 rgba(0,0,0,0.2) inset;}
+  .btn:active{transform:translateY(0);}
+  .btn.secondary{
+    background:transparent; color:var(--ink); border:1px solid var(--line-strong);
+  }
+  .btn.secondary:hover{background:rgba(224,178,94,0.06); box-shadow:0 0 12px var(--glow-gold-soft); border-color:var(--seal-gold-soft);}
+  .btn:disabled{opacity:.5; cursor:not-allowed; transform:none; box-shadow:none;}
+  .btn-row{display:flex; justify-content:space-between; gap:12px; margin-top:8px;}
+
+  /* Button loading state */
+  .btn.is-loading{color:transparent; pointer-events:none;}
+  .btn.is-loading::after{
+    content:"";
+    position:absolute; left:50%; top:50%; width:15px; height:15px;
+    margin:-8px 0 0 -8px;
+    border:2px solid rgba(36,27,8,0.35);
+    border-top-color:#241B08;
+    border-radius:50%;
+    animation:btnSpin .6s linear infinite;
+  }
+  .btn.secondary.is-loading::after{
+    border:2px solid rgba(233,236,244,0.25);
+    border-top-color:var(--ink);
+  }
+  @keyframes btnSpin{to{transform:rotate(360deg);}}
+  .error-banner{
+    font-size:13px;
+    color:var(--hold);
+    border:1px solid var(--hold);
+    background:rgba(229,128,128,0.08);
+    padding:10px 14px;
+    border-radius:var(--radius);
+    margin-bottom:18px;
+    display:none;
+  }
+  .error-banner.show{display:block;}
+
+  /* Stepper rail */
+  .layout{display:grid; grid-template-columns:180px 1fr; gap:0;}
+  @media (max-width:760px){.layout{grid-template-columns:1fr;}}
+  .rail{
+    padding:36px 22px 36px 0;
+    border-right:1px solid var(--line);
+  }
+  @media (max-width:760px){
+    .rail{border-right:none; border-bottom:1px solid var(--line); padding:0 0 20px; margin-bottom:20px; display:flex; gap:14px; flex-wrap:wrap;}
+  }
+  .rail-step{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:10px 0 10px 16px;
+    border-left:2px solid var(--line);
+    margin-bottom:4px;
+  }
+  .rail-step.active{color:var(--ink); border-left-color:var(--seal-gold); font-weight:600;}
+  .rail-step.done{color:var(--eligible);}
+  .rail-step .n{display:block; font-size:10px; color:var(--seal-gold); margin-bottom:2px;}
+  .form-body{padding:36px 0 36px 36px;}
+  @media (max-width:760px){.form-body{padding:0;}}
+
+  /* Register screen */
+  .reg-card{max-width:480px; width:100%; margin:0 auto;}
+  .ref-hint{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:22px;
+    border-top:1px dashed var(--line);
+    padding-top:14px;
+  }
+
+  /* Results */
+  .results-head{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:18px; margin-bottom:26px;
+  }
+  .ref-box{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:right;
+  }
+  .ref-box b{display:block; font-size:15px; color:var(--ink); letter-spacing:0.03em;}
+  .summary-line{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:26px;
+  }
+  .summary-line b{color:var(--ink);}
+  .sch-card{
+    position:relative;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    border-radius:var(--radius);
+    padding:26px 28px;
+    margin-bottom:22px;
+    overflow:hidden;
+    animation:cardIn .45s ease both;
+  }
+  .sch-card:nth-of-type(1){animation-delay:.02s;}
+  .sch-card:nth-of-type(2){animation-delay:.06s;}
+  .sch-card:nth-of-type(3){animation-delay:.10s;}
+  .sch-card:nth-of-type(4){animation-delay:.14s;}
+  .sch-card:nth-of-type(5){animation-delay:.18s;}
+  .sch-card:nth-of-type(6){animation-delay:.22s;}
+  .sch-card:nth-of-type(7){animation-delay:.26s;}
+  .sch-card:nth-of-type(8){animation-delay:.30s;}
+  .sch-card:nth-of-type(9){animation-delay:.34s;}
+  .sch-card:nth-of-type(10){animation-delay:.38s;}
+  .sch-card:nth-of-type(11){animation-delay:.42s;}
+  .sch-card:nth-of-type(12){animation-delay:.46s;}
+  @keyframes cardIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .sch-top{display:flex; justify-content:space-between; gap:20px; align-items:flex-start;}
+  .sch-tags{display:flex; gap:8px; margin-bottom:10px;}
+  .tag{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
+    border:1px solid var(--ink); padding:2px 8px; border-radius:20px;
+  }
+  .tag.letter{background:var(--ink); color:var(--paper-raised); border-color:var(--ink);}
+  .tag.origin{color:var(--ink-soft); border-color:var(--line-strong);}
+  .sch-name{font-family:var(--font-display); font-size:21px; font-weight:600; margin:0 0 6px;}
+  .sch-desc{font-size:13.5px; color:var(--ink-soft); margin:0 0 16px; max-width:60ch; line-height:1.5;}
+  .stamp{
+    font-family:var(--font-mono);
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    border:2px solid currentColor;
+    border-radius:6px;
+    padding:6px 12px;
+    transform:rotate(-6deg);
+    white-space:nowrap;
+    background:rgba(255,255,255,0.02);
+    flex-shrink:0;
+    animation:stampIn .35s ease .1s both;
+  }
+  .stamp.eligible{box-shadow:0 0 14px rgba(79,190,139,0.35);}
+  .stamp.hold{box-shadow:0 0 14px rgba(229,128,128,0.28);}
+  @keyframes stampIn{
+    from{opacity:0; transform:rotate(-6deg) scale(1.5);}
+    to{opacity:1; transform:rotate(-6deg) scale(1);}
+  }
+  .stamp.eligible{color:var(--eligible);}
+  .stamp.hold{color:var(--hold);}
+  .sch-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:26px; margin-top:6px;}
+  @media (max-width:640px){.sch-grid{grid-template-columns:1fr;}}
+  .crit-list{list-style:none; margin:0; padding:0;}
+  .crit-list li{
+    font-size:13px; padding:5px 0 5px 22px; position:relative; color:var(--ink);
+  }
+  .crit-list li.met::before{content:"✓"; position:absolute; left:0; color:var(--eligible); font-weight:700;}
+  .crit-list li.unmet{color:var(--ink-soft);}
+  .crit-list li.unmet::before{content:"✕"; position:absolute; left:0; color:var(--hold); font-weight:700;}
+  .meta-block{font-size:13px; line-height:1.6;}
+  .meta-block dt{font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--seal-gold); margin-top:12px;}
+  .meta-block dt:first-child{margin-top:0;}
+  .meta-block dd{margin:2px 0 0;}
+  .meta-block ol{margin:2px 0 0; padding-left:18px;}
+  .meta-block ol li{margin-bottom:3px;}
+
+  footer{
+    max-width:880px; margin:0 auto; padding:8px 24px 14px;
+    font-size:11px; color:var(--ink-soft); text-align:center;
+    flex-shrink:0;
+  }
+  .privacy-note{
+    border:1px dashed var(--line-strong);
+    padding:12px 16px;
+    border-radius:var(--radius);
+    margin-top:10px;
+  }
+  .start-over-wrap{text-align:center; margin-top:8px;}
+
+  /* Deadline reminders */
+  .deadline-panel{
+    border:1px solid var(--seal-gold-soft);
+    background:rgba(224,178,94,0.045);
+    border-radius:var(--radius);
+    padding:24px 28px 20px;
+    margin:8px 0 30px;
+  }
+  .deadline-title{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    margin:0 0 4px;
+  }
+  .deadline-sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:0 0 16px;
+  }
+  .deadline-list{list-style:none; margin:0; padding:0;}
+  .deadline-item{
+    display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+    padding:10px 0;
+    border-top:1px dashed var(--line);
+  }
+  .deadline-item:first-child{border-top:none;}
+  .deadline-name{
+    font-size:13.5px; font-weight:600; color:var(--ink);
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .deadline-name .tag{font-size:9.5px; padding:1px 6px;}
+  .deadline-date{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--seal-gold);
+    text-align:right;
+    white-space:nowrap;
+  }
+  @media (max-width:620px){
+    .deadline-panel{padding:20px 18px 16px;}
+    .deadline-item{flex-direction:column; align-items:flex-start; gap:2px;}
+    .deadline-date{text-align:left;}
+  }
+
+  /* Screen-transition loading overlay */
+  #loadingOverlay{
+    position:fixed; inset:0; z-index:999;
+    background:rgba(10,13,20,0.72);
+    backdrop-filter:blur(2px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity .18s ease;
+  }
+  #loadingOverlay.show{opacity:1; pointer-events:all;}
+  .loader-ring{
+    width:46px; height:46px;
+    border-radius:50%;
+    border:3px solid rgba(224,178,94,0.18);
+    border-top-color:var(--seal-gold);
+    box-shadow:0 0 22px var(--glow-gold-soft);
+    animation:btnSpin .75s linear infinite;
+  }
+
+  /* OTP verification */
+  .otp-verify-row{display:flex; gap:10px; align-items:center; margin-top:8px;}
+  .otp-verify-row .btn{padding:9px 16px; font-size:11.5px; flex-shrink:0;}
+  .phone-verified-badge{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.05em;
+    color:var(--eligible); display:inline-flex; align-items:center; gap:6px;
+    padding:8px 2px;
+  }
+  .phone-verified-badge .dot{
+    width:7px; height:7px; border-radius:50%; background:var(--eligible);
+    box-shadow:0 0 8px rgba(79,190,139,0.7);
+  }
+  .otp-panel{
+    margin-top:14px; padding:16px 18px;
+    border:1px solid var(--seal-gold-soft);
+    border-radius:var(--radius);
+    background:rgba(224,178,94,0.04);
+    animation:riseIn .3s ease both;
+  }
+  .otp-panel .otp-msg{font-size:12.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .otp-demo-code{
+    font-family:var(--font-mono); color:var(--seal-gold);
+    background:rgba(224,178,94,0.1); border:1px dashed var(--seal-gold-soft);
+    padding:2px 8px; border-radius:3px; letter-spacing:0.12em;
+  }
+  .otp-boxes{display:flex; gap:8px; margin-bottom:12px;}
+  .otp-box{
+    width:38px; height:44px;
+    text-align:center;
+    font-family:var(--font-mono); font-size:18px;
+    padding:0;
+  }
+  .otp-actions{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .otp-resend{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft);
+    background:none; border:none; cursor:pointer; padding:0; text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .otp-resend:disabled{color:#454C64; cursor:default; text-decoration:none;}
+  .otp-error{font-size:12px; color:var(--hold); margin:8px 0 0; display:none;}
+  .otp-error.show{display:block;}
+
+  /* Splash screen */
+  #screen-splash{
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+  }
+  #screen-splash.leaving{animation:splashOut .5s ease both;}
+  @keyframes splashOut{
+    from{opacity:1; transform:scale(1);}
+    to{opacity:0; transform:scale(0.98);}
+  }
+  .splash-inner{display:flex; flex-direction:column; align-items:center; gap:18px;}
+  .splash-seal{
+    width:64px; height:64px; border-radius:50%;
+    border:2px solid var(--seal-gold);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 24px var(--glow-gold-soft);
+    animation:splashPulse 1.8s ease-in-out infinite;
+  }
+  .splash-seal::before{
+    content:"";
+    width:26px; height:26px; border-radius:50%;
+    background:var(--seal-gold);
+    box-shadow:0 0 14px var(--glow-gold);
+  }
+  @keyframes splashPulse{
+    0%,100%{box-shadow:0 0 18px var(--glow-gold-soft); transform:scale(1);}
+    50%{box-shadow:0 0 32px var(--glow-gold); transform:scale(1.05);}
+  }
+  .splash-word{
+    font-family:var(--font-mono);
+    font-size:16px;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--ink);
+  }
+  .splash-sub{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+  }
+  .splash-bar{
+    width:200px; height:2px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    margin-top:6px;
+  }
+  .splash-bar::after{
+    content:"";
+    display:block;
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--seal-gold-soft), var(--seal-gold));
+    animation:splashLoad 2.1s ease forwards;
+  }
+  @keyframes splashLoad{
+    from{width:0%;}
+    to{width:100%;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay"><div class="loader-ring"></div></div>
+
+<header class="site-header">
+  <div class="wordmark"><span class="mark"></span> SCHOLAR-SYNC <span class="sub">Scholarship Application Portal</span></div>
+  <div class="header-note" id="headerRef"></div>
+</header>
+
+<main>
+
+  <!-- SPLASH SCREEN -->
+  <section class="screen active" id="screen-splash">
+    <div class="splash-inner">
+      <div class="splash-seal"></div>
+      <div class="splash-word">SCHOLAR-SYNC</div>
+      <div class="splash-sub">Preparing your application portal…</div>
+      <div class="splash-bar"></div>
+    </div>
+  </section>
+
+  <!-- REGISTER SCREEN -->
+  <section class="screen" id="screen-register">
+    <div class="card reg-card">
+      <span class="eyebrow">Part 0 — Create Your Account</span>
+      <h1>Let's get you registered.</h1>
+      <p class="lede">A few details to set up your SCHOLAR-SYNC application. Nothing here leaves your browser — this is a working demo, so please don't enter a real password or ID information.</p>
+
+      <div class="error-banner" id="regError"></div>
+
+      <div class="field">
+        <label for="regName">Full name</label>
+        <input type="text" id="regName" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="regCountry">Country</label>
+          <input type="text" id="regCountry" list="countryList" autocomplete="off" placeholder="e.g. India">
+          <datalist id="countryList">
+            <option value="India"><option value="United States"><option value="United Kingdom">
+            <option value="Canada"><option value="Australia"><option value="Germany">
+            <option value="Nepal"><option value="Bangladesh"><option value="Sri Lanka">
+            <option value="Nigeria"><option value="Other">
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="regGender">Gender</label>
+          <select id="regGender">
+            <option value="">Select</option>
+            <option>Female</option>
+            <option>Male</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="regPassword">Create a password <span class="opt">(demo only — not stored anywhere real)</span></label>
+        <input type="password" id="regPassword" autocomplete="off">
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn" id="btnRegisterNext">Continue to Application →</button>
+      </div>
+      <p class="ref-hint">This prototype runs entirely client-side. Registration, form entries, and results all live in this browser tab and reset when you reload.</p>
+    </div>
+  </section>
+
+  <!-- FORM SCREEN -->
+  <section class="screen" id="screen-form">
+    <div class="card" style="padding:0;">
+      <div class="layout">
+        <nav class="rail">
+          <div class="rail-step active" data-step="1"><span class="n">Part A</span>Personal Particulars</div>
+          <div class="rail-step" data-step="2"><span class="n">Part B</span>Academic Record</div>
+          <div class="rail-step" data-step="3"><span class="n">Part C</span>Entrance Exams</div>
+          <div class="rail-step" data-step="4"><span class="n">Part D</span>Financial &amp; Global</div>
+        </nav>
+        <div class="form-body">
+          <div class="error-banner" id="formError"></div>
+
+          <!-- PART A -->
+          <div class="form-step" data-step="1">
+            <span class="eyebrow">Part A</span>
+            <h1 style="font-size:24px;">Personal particulars</h1>
+            <p class="lede">As they'd appear on your official records.</p>
+
+            <div class="field"><label for="pFullName">Full name (as per official records)</label>
+              <input type="text" id="pFullName"></div>
+            <div class="field-row">
+              <div class="field"><label for="pDob">Date of birth</label><input type="date" id="pDob"></div>
+              <div class="field"><label for="pGender">Gender</label>
+                <select id="pGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="pPhone">Phone <span class="opt">(verified by SMS code)</span></label>
+                <div class="otp-verify-row">
+                  <input type="tel" id="pPhone" placeholder="+91 98765 43210" style="flex:1;">
+                  <button type="button" class="btn secondary" id="btnSendOtp">Verify</button>
+                </div>
+                <div class="phone-verified-badge" id="phoneVerifiedBadge" style="display:none;">
+                  <span class="dot"></span> Phone verified
+                  <button type="button" class="otp-resend" id="btnChangeNumber" style="margin-left:6px;">change number</button>
+                </div>
+                <div class="otp-panel" id="otpPanel" style="display:none;">
+                  <p class="otp-msg" id="otpMsg">A 6-digit code was sent to your phone.</p>
+                  <div class="otp-boxes" id="otpBoxes">
+                    <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                    <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                    <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                    <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                    <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                    <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                  </div>
+                  <div class="otp-actions">
+                    <button type="button" class="btn" id="btnVerifyOtp" style="padding:9px 18px; font-size:11.5px;">Confirm code</button>
+                    <button type="button" class="otp-resend" id="btnResendOtp" disabled>Resend code (30s)</button>
+                  </div>
+                  <p class="otp-error" id="otpError"></p>
+                </div>
+              </div>
+              <div class="field"><label for="pEmail">Email</label><input type="email" id="pEmail"></div>
+            </div>
+            <div class="field"><label for="pAddress">Address</label><textarea id="pAddress"></textarea></div>
+            <div class="field-row">
+              <div class="field"><label for="pNationality">Nationality / citizenship</label>
+                <input type="text" id="pNationality" list="countryList" placeholder="e.g. India"></div>
+              <div class="field"><label for="pDomicile">Domicile / state of residence</label>
+                <input type="text" id="pDomicile" placeholder="e.g. Maharashtra"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="pIdType">Identity proof type</label>
+                <select id="pIdType"><option value="">Select</option><option>Aadhaar</option><option>Passport</option><option>Other</option></select>
+              </div>
+              <div class="field"><label for="pIdNumber">ID number <span class="opt">(demo — don't use a real one)</span></label>
+                <input type="text" id="pIdNumber" placeholder="e.g. DEMO-0000-0000"></div>
+            </div>
+            <div class="btn-row"><span></span><button class="btn" id="toStep2">Next: Academic Record →</button></div>
+          </div>
+
+          <!-- PART B -->
+          <div class="form-step" data-step="2" style="display:none;">
+            <span class="eyebrow">Part B</span>
+            <h1 style="font-size:24px;">Academic record</h1>
+            <p class="lede">Your current stage of study and past results — this drives most of the matching below.</p>
+
+            <div class="field-row">
+              <div class="field"><label for="aStage">Current stage</label>
+                <select id="aStage">
+                  <option value="">Select</option>
+                  <option value="Class12">Passed Class 12 (about to join UG)</option>
+                  <option value="UG-1">Undergraduate — 1st year</option>
+                  <option value="UG-2">Undergraduate — 2nd year or later</option>
+                  <option value="PG">Postgraduate / Master's</option>
+                  <option value="Doctoral">Doctoral / research fellowship</option>
+                </select>
+              </div>
+              <div class="field"><label for="aMode">Mode of enrolment</label>
+                <select id="aMode">
+                  <option value="">Select</option>
+                  <option value="regular">Regular, full-time</option>
+                  <option value="online">Online</option>
+                  <option value="distance">Distance education</option>
+                  <option value="diploma">Diploma</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="aInstitution">Institution name</label><input type="text" id="aInstitution"></div>
+              <div class="field"><label for="aEnrollment">Enrollment number</label><input type="text" id="aEnrollment"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="aFieldCategory">Course / field category</label>
+                <select id="aFieldCategory">
+                  <option value="">Select</option>
+                  <option value="engineering">Engineering / Technology</option>
+                  <option value="basic-sciences">Basic Sciences (Physics, Chemistry, Maths, Biology, Statistics, Geology, Astronomy)</option>
+                  <option value="medicine">Medicine (MBBS)</option>
+                  <option value="law">Law</option>
+                  <option value="economics">Economics</option>
+                  <option value="environmental-science">Environmental Science / Sustainability</option>
+                  <option value="public-health">Public Health</option>
+                  <option value="journalism">Journalism / Media</option>
+                  <option value="higher-education">Higher Education</option>
+                  <option value="urban-planning">Urban &amp; Regional Planning</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field"><label for="aCourse">Specific course / branch</label><input type="text" id="aCourse" placeholder="e.g. Computer Science Engineering"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="aYear">Year of study</label><input type="number" id="aYear" min="1" max="8"></div>
+              <div class="field"><label for="aPct12">Class 12 (or equivalent) percentage</label><input type="number" id="aPct12" min="0" max="100" step="0.1"></div>
+            </div>
+            <div class="field"><label for="aPctCurrent">Current course percentage / aggregate (equivalent %)</label><input type="number" id="aPctCurrent" min="0" max="100" step="0.1"></div>
+
+            <fieldset style="margin-top:4px;">
+              <legend style="font-size:11.5px;">Merit &amp; talent recognitions</legend>
+              <div class="check-row"><input type="checkbox" id="aTop1Percent"><label for="aTop1Percent">Among the top 1% of my Class 12 board results</label></div>
+              <div class="check-row"><input type="checkbox" id="aEliteInstitute"><label for="aEliteInstitute">Enrolled in an IISER, NISER, or DAE-CBS programme</label></div>
+              <div class="check-row"><input type="checkbox" id="aTalentScholar"><label for="aTalentScholar">KVPY / NTSE / JNVST / Olympiad scholar</label></div>
+              <div class="check-row"><input type="checkbox" id="aFirstGen"><label for="aFirstGen">First-generation college student (neither parent completed a bachelor's degree)</label></div>
+            </fieldset>
+
+            <div class="btn-row"><button class="btn secondary" id="toStep1">← Back</button><button class="btn" id="toStep3">Next: Entrance Exams →</button></div>
+          </div>
+
+          <!-- PART C -->
+          <div class="form-step" data-step="3" style="display:none;">
+            <span class="eyebrow">Part C</span>
+            <h1 style="font-size:24px;">Entrance exams &amp; test scores</h1>
+            <p class="lede">Tick any exams you've taken and add your rank or score — leave the rest unticked.</p>
+
+            <fieldset>
+              <legend>Indian entrance exams (rank / percentile)</legend>
+              <div class="exam-grid">
+                <div class="exam-item">
+                  <div class="check-row"><input type="checkbox" id="examJEEMain" data-score="rankJEEMain"><label for="examJEEMain">JEE Main</label></div>
+                  <input type="number" id="rankJEEMain" placeholder="Rank / percentile" disabled>
+                </div>
+                <div class="exam-item">
+                  <div class="check-row"><input type="checkbox" id="examJEEAdv" data-score="rankJEEAdv"><label for="examJEEAdv">JEE Advanced</label></div>
+                  <input type="number" id="rankJEEAdv" placeholder="All India Rank" disabled>
+                </div>
+                <div class="exam-item">
+                  <div class="check-row"><input type="checkbox" id="examNEET" data-score="rankNEET"><label for="examNEET">NEET UG</label></div>
+                  <input type="number" id="rankNEET" placeholder="All India Rank" disabled>
+                </div>
+                <div class="exam-item">
+                  <div class="check-row"><input type="checkbox" id="examCLAT" data-score="rankCLAT"><label for="examCLAT">CLAT</label></div>
+                  <input type="number" id="rankCLAT" placeholder="All India Rank" disabled>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>English proficiency (for international programmes)</legend>
+              <div class="exam-grid">
+                <div class="exam-item">
+                  <div class="check-row"><input type="checkbox" id="examIELTS" data-score="scoreIELTS"><label for="examIELTS">IELTS</label></div>
+                  <input type="number" id="scoreIELTS" placeholder="Overall band (e.g. 7.0)" step="0.5" min="0" max="9" disabled>
+                </div>
+                <div class="exam-item">
+                  <div class="check-row"><input type="checkbox" id="examTOEFL" data-score="scoreTOEFL"><label for="examTOEFL">TOEFL iBT</label></div>
+                  <input type="number" id="scoreTOEFL" placeholder="Total score (0–120)" min="0" max="120" disabled>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="btn-row"><button class="btn secondary" id="toStep2b">← Back</button><button class="btn" id="toStep4">Next: Financial &amp; Global →</button></div>
+          </div>
+
+          <!-- PART D -->
+          <div class="form-step" data-step="4" style="display:none;">
+            <span class="eyebrow">Part D</span>
+            <h1 style="font-size:24px;">Financial, category &amp; global experience</h1>
+            <p class="lede">Used to check income limits, reservation categories, and the work-experience-based international awards.</p>
+
+            <div class="field-row">
+              <div class="field"><label for="fIncome">Annual family income (₹)</label><input type="number" id="fIncome" min="0"></div>
+              <div class="field" style="align-self:end;">
+                <div class="check-row" style="margin-top:30px;"><input type="checkbox" id="fIncomeCert"><label for="fIncomeCert">Income certificate available</label></div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="fCategory">Reservation category</label>
+                <select id="fCategory">
+                  <option value="General">General</option>
+                  <option value="OBC">OBC</option>
+                  <option value="EBC">EBC</option>
+                  <option value="DNT">DNT</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field"><label for="fAdmissionInstitute">Admission secured at</label>
+                <select id="fAdmissionInstitute">
+                  <option value="">Not secured yet</option>
+                  <option value="IIT">IIT</option>
+                  <option value="NIT">NIT</option>
+                  <option value="IIM">IIM</option>
+                  <option value="AIIMS">AIIMS</option>
+                  <option value="NLU">NLU</option>
+                  <option value="IISER-NISER">IISER / NISER</option>
+                  <option value="Other-Govt">Other central/state university</option>
+                  <option value="Private">Private institution</option>
+                </select>
+              </div>
+            </div>
+            <div class="check-row"><input type="checkbox" id="fOtherScholarship"><label for="fOtherScholarship">Currently receiving another central/state government scholarship</label></div>
+
+            <fieldset style="margin-top:20px;">
+              <legend>Work experience &amp; global mobility</legend>
+              <div class="field-row">
+                <div class="field"><label for="fWorkExp">Years of full-time, relevant work experience</label><input type="number" id="fWorkExp" min="0" step="0.5"></div>
+                <div class="field"></div>
+              </div>
+              <div class="check-row"><input type="checkbox" id="fLeadership"><label for="fLeadership">I can demonstrate leadership or community involvement</label></div>
+              <div class="check-row"><input type="checkbox" id="fUSDegree"><label for="fUSDegree">I currently hold, or am enrolled in, a US degree programme</label></div>
+              <div class="check-row"><input type="checkbox" id="fReturnHome"><label for="fReturnHome">I'm willing to return to my home country for at least 2 years after the programme</label></div>
+              <div class="check-row"><input type="checkbox" id="fEUResidency"><label for="fEUResidency">I have lived, studied or worked in an EU country for more than 12 months in the last 5 years</label></div>
+            </fieldset>
+
+            <div class="btn-row"><button class="btn secondary" id="toStep3b">← Back</button><button class="btn" id="btnSubmitApp">Submit Application →</button></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section class="screen" id="screen-results">
+    <div class="results-head">
+      <div>
+        <span class="eyebrow">Application Processed</span>
+        <h1 style="font-size:26px; margin-bottom:2px;">Your matched scholarships</h1>
+      </div>
+      <div class="ref-box">Application Reference<b id="refNumber">SSY-0000-000000</b></div>
+    </div>
+    <p class="summary-line">Applicant: <b id="resName">—</b> &nbsp;·&nbsp; You qualify for <b id="qualifyCount">0 of 8</b> scholarships shown below.</p>
+    <p class="summary-line" id="resPhoneLine" style="display:none; margin-top:-16px;">Verified phone: <b id="resPhone">—</b> <span class="phone-verified-badge" style="padding:0; margin-left:4px;"><span class="dot"></span></span></p>
+
+    <div id="scholarshipList"></div>
+
+    <div class="deadline-panel" id="deadlinePanel">
+      <span class="eyebrow" style="margin-bottom:14px;">Don't Miss These</span>
+      <h2 class="deadline-title">Deadline reminders</h2>
+      <p class="deadline-sub">A quick recap of every closing date above — mark these on your calendar.</p>
+      <ul class="deadline-list" id="deadlineList"></ul>
+    </div>
+
+    <div class="start-over-wrap">
+      <button class="btn secondary" id="btnStartOver">Start a new application</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="privacy-note">This is a prototype. All fields — including ID, category and income details — stay in this browser tab only; nothing is uploaded, saved, or sent anywhere. Please don't enter real identity documents or financial data.</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Data ----------
+  var session = { name:'', country:'', gender:'', password:'', phone:'', phoneVerified:false };
+
+  // ---------- Button click sound ----------
+  var audioCtx = null;
+  function playClickSound(){
+    try{
+      if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+      var t0 = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(720, t0);
+      osc.frequency.exponentialRampToValueAtTime(420, t0 + 0.09);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.13);
+    }catch(e){ /* audio unsupported — fail silently */ }
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('.btn') : null;
+    if(t) playClickSound();
+  }, true);
+
+  // Unlock/prime the audio context on the very first user interaction anywhere,
+  // so the first real button click plays its sound immediately with no lag.
+  function primeAudioOnce(){
+    try{
+      if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+    }catch(e){}
+    document.removeEventListener('pointerdown', primeAudioOnce, true);
+    document.removeEventListener('keydown', primeAudioOnce, true);
+  }
+  document.addEventListener('pointerdown', primeAudioOnce, true);
+  document.addEventListener('keydown', primeAudioOnce, true);
+
+  // ---------- Splash screen ----------
+  // Holds on the splash for a beat so the brand registers, then fades smoothly
+  // into registration. Respects reduced-motion users by skipping the fade.
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.setTimeout(function(){
+    var splash = document.getElementById('screen-splash');
+    if(prefersReducedMotion){
+      showScreenRef('screen-register');
+      return;
+    }
+    splash.classList.add('leaving');
+    window.setTimeout(function(){
+      showScreenRef('screen-register');
+    }, 480);
+  }, 2200);
+  // showScreen is defined later in this closure; this thin wrapper lets the
+  // splash timer above reference it before its declaration is hoisted/run.
+  function showScreenRef(id){ showScreen(id); }
+
+  // ---------- OTP configuration ----------
+  // mode:'demo'     -> no backend needed. Generates a code locally and shows it on
+  //                    screen (labelled as demo) so the verify flow can be tested end to end.
+  // mode:'firebase' -> sends a REAL SMS via Firebase Phone Authentication. Requires you to:
+  //                    1. Create a free project at https://console.firebase.google.com
+  //                    2. Authentication -> Sign-in method -> enable "Phone"
+  //                    3. Project settings -> your web app -> copy the config object below
+  //                    4. Add the domain you host this file on to Authentication -> Settings -> Authorized domains
+  //                    5. Set OTP_CONFIG.mode = 'firebase' and fill in firebaseConfig
+  //                    Firebase's SDK is loaded on demand only when this mode is active.
+  var OTP_CONFIG = {
+    mode: 'demo',
+    firebaseConfig: {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    }
+  };
+  var otpState = { code:'', resendTimer:null, confirmationResult:null };
+
+  // ---------- Scholarship reference data ----------
+  var TOP_CLASS_INSTITUTES = ['IIT','NIT','IIM','AIIMS','NLU'];
+  var CHEVENING_EXCLUDED = ['united kingdom','uk','britain','england','scotland','wales','northern ireland'];
+  var FULBRIGHT_FIELDS = ['economics','environmental-science','higher-education','law','journalism','public-health','urban-planning'];
+
+  var SCHOLARSHIPS = [
+    {
+      letter:'A', origin:'Indian',
+      name:"Reliance Foundation Undergraduate Scholarship",
+      desc:"Merit-cum-means support for first-year undergraduates from India, covering tuition costs over the degree.",
+      benefit:"Up to ₹2 lakh over the duration of the degree, on a merit-cum-means basis.",
+      deadline:"15 August – 5 October 2026",
+      process:["Register on the Reliance Foundation Scholarships portal","Fill in academic, personal and family income details","Upload your Class 12 marksheet and income proof","Track your application status online after submission"],
+      note:"Preference is given to families earning ₹2.5 lakh or less annually.",
+      link:"https://www.scholarships.reliancefoundation.org/",
+      sourceType:"Official — foundation portal",
+      sourceNote:"Direct scholarship portal run by Reliance Foundation itself.",
+      criteria:[
+        {label:"Resident Indian citizen", test:function(d){return d.nationality==='india';}},
+        {label:"Passed Class 12 with 60% or above", test:function(d){return d.pct12>=60;}},
+        {label:"1st year of a regular, full-time UG degree", test:function(d){return d.stage==='UG-1' && d.mode==='regular';}},
+        {label:"Annual household income up to ₹15,00,000", test:function(d){return d.income<=1500000;}}
+      ]
+    },
+    {
+      letter:'B', origin:'Indian',
+      name:"INSPIRE Scholarship for Higher Education (SHE)",
+      desc:"DST support for meritorious students pursuing basic and natural sciences at the undergraduate level.",
+      benefit:"₹80,000 per year for up to 5 years, for eligible basic science courses.",
+      deadline:"September – November 2026",
+      process:["Register on the DST INSPIRE-SHE online portal","Enter Class 12 board result or JEE/NEET rank details","Upload proof of admission to a basic science programme","Institution verifies enrolment before disbursal"],
+      note:"Engineering and Medicine courses are not eligible under this scheme.",
+      link:"https://online-inspire.gov.in/",
+      sourceType:"Official — government portal",
+      sourceNote:"Official DST (Department of Science & Technology) application portal for the INSPIRE scheme.",
+      criteria:[
+        {label:"Enrolled in B.Sc. / Integrated M.Sc. in a basic science", test:function(d){return d.fieldCategory==='basic-sciences';}},
+        {label:"Aged between 17 and 22", test:function(d){return d.age!==null && d.age>=17 && d.age<=22;}},
+        {label:"Meets a merit route (top 1% boards, JEE/NEET rank ≤10,000, IISER/NISER/DAE-CBS, or KVPY/NTSE/JNVST/Olympiad)", test:function(d){
+          return d.top1Percent || (d.examJEEMain && d.rankJEEMain && d.rankJEEMain<=10000) || (d.examJEEAdv && d.rankJEEAdv && d.rankJEEAdv<=10000) || (d.examNEET && d.rankNEET && d.rankNEET<=10000) || d.eliteInstitute || d.talentScholar;
+        }}
+      ]
+    },
+    {
+      letter:'C', origin:'Indian',
+      name:"PM YASASVI — Top Class Education Scheme",
+      desc:"Central scheme supporting OBC, EBC and DNT students admitted to notified top-class institutions.",
+      benefit:"Full tuition and non-refundable charges, ₹3,000/month living allowance, and a one-time laptop allowance of up to ₹45,000.",
+      deadline:"Applications typically close 31 August",
+      process:["Complete One-Time Registration (OTR) on the National Scholarship Portal","Apply under the PM YASASVI Top Class component","Upload category, income and admission certificates","Institution and district nodal officer verify the application"],
+      note:"Cannot be combined with another central or state government scholarship.",
+      link:"https://scholarships.gov.in/",
+      sourceType:"Official — government portal",
+      sourceNote:"National Scholarship Portal (NSP), the Government of India's official application system for this scheme.",
+      criteria:[
+        {label:"Belongs to OBC, EBC or DNT category", test:function(d){return d.category==='OBC'||d.category==='EBC'||d.category==='DNT';}},
+        {label:"Annual household income up to ₹2,50,000", test:function(d){return d.income<=250000;}},
+        {label:"Admission secured at a notified Top-Class institution (IIT/NIT/IIM/AIIMS/NLU)", test:function(d){return TOP_CLASS_INSTITUTES.indexOf(d.admissionInstitute)!==-1;}},
+        {label:"Not currently receiving another central/state scholarship", test:function(d){return d.otherScholarship===false;}}
+      ]
+    },
+    {
+      letter:'D', origin:'Indian',
+      name:"OCES / DGFS — DAE Fellowship Programmes",
+      desc:"BARC's training and fellowship route into the Department of Atomic Energy for engineering and science graduates.",
+      benefit:"Monthly stipend of about ₹74,000 during training; DGFS Fellows also receive tuition coverage and a contingency grant for their M.Tech.",
+      deadline:"GATE-based selection window: December – March",
+      process:["Appear for GATE in the relevant discipline","Upload your GATE score on the BARC recruitment portal","Attend the shortlisting interview if selected","Sign the training agreement and indemnity bond on selection"],
+      note:"Selected candidates commit to serve DAE for at least 3 years after training.",
+      link:"https://www.barcocesexam.in/",
+      sourceType:"Official — government recruitment portal",
+      sourceNote:"BARC's own OCES/DGFS examination portal, linked directly from barc.gov.in.",
+      criteria:[
+        {label:"Indian citizen", test:function(d){return d.nationality==='india';}},
+        {label:"Engineering or Science degree with 60% aggregate or above", test:function(d){return (d.fieldCategory==='engineering'||d.fieldCategory==='basic-sciences') && d.pctCurrent>=60;}},
+        {label:"Within the age limit for your category (26 General, +3 OBC, +5 SC/ST)", test:function(d){
+          var limit = 26 + (d.category==='OBC' ? 3 : ((d.category==='SC'||d.category==='ST') ? 5 : 0));
+          return d.age!==null && d.age<=limit;
+        }}
+      ]
+    },
+    {
+      letter:'E', origin:'Indian',
+      name:"Foundation for Excellence (FFE) Scholarship",
+      desc:"Support for economically underprivileged, high-achieving first-year students in engineering, medicine and law.",
+      benefit:"Scholarship support toward tuition and related costs for the full duration of the degree.",
+      deadline:"Rolling — typically closes 31 December",
+      process:["Apply online on the FFE India scholarship portal","Submit Class 12 marksheet, entrance rank card and income certificate","Attend a verification call or interview if shortlisted","Renew annually with proof of continued enrolment"],
+      note:"Preference is given to first-generation college-goers.",
+      link:"https://ffe.org/",
+      sourceType:"Official — foundation website",
+      sourceNote:"Direct website of the Foundation for Excellence itself.",
+      criteria:[
+        {label:"1st year of BE/B.Tech, MBBS, or Integrated Law", test:function(d){return d.stage==='UG-1' && (d.fieldCategory==='engineering'||d.fieldCategory==='medicine'||d.fieldCategory==='law');}},
+        {label:"Class 12 percentage of 70% or above", test:function(d){return d.pct12>=70;}},
+        {label:"Admission via open merit rank (JEE/NEET/CLAT/CET)", test:function(d){
+          return (d.examJEEAdv && d.rankJEEAdv && d.rankJEEAdv<=30000) || (d.examJEEMain && d.rankJEEMain && d.rankJEEMain<=130000) || (d.examNEET && d.rankNEET && d.rankNEET<=40000) || (d.examCLAT && d.rankCLAT && d.rankCLAT<=7000);
+        }},
+        {label:"Annual family income up to ₹4,00,000", test:function(d){return d.income<=400000;}}
+      ]
+    },
+    {
+      letter:'F', origin:'International',
+      name:"Chevening Scholarship (UK)",
+      desc:"UK government award for a fully-funded, one-year Master's for future leaders from Chevening-eligible countries.",
+      benefit:"Full tuition, a monthly stipend, economy travel and visa costs for a one-year Master's at any UK university.",
+      deadline:"5 August – 7 October 2026",
+      process:["Create an account on the Chevening online application system","Shortlist and apply to 3 eligible UK Master's courses","Submit 4 essays, 2 references and proof of work experience","Secure an unconditional offer from a UK university if shortlisted"],
+      note:"Requires applying to 3 UK Master's courses and securing an unconditional offer from at least one.",
+      link:"https://www.chevening.org/",
+      sourceType:"Official — UK government site",
+      sourceNote:"Direct site of the Chevening programme, funded by the UK's Foreign, Commonwealth & Development Office.",
+      criteria:[
+        {label:"Citizen of a Chevening-eligible country", test:function(d){return !!d.nationality && CHEVENING_EXCLUDED.indexOf(d.nationality)===-1;}},
+        {label:"Completed an undergraduate degree qualifying for UK Master's entry", test:function(d){return d.degreeCompleted===true;}},
+        {label:"At least 2 years (2,800 hours) of work experience", test:function(d){return d.workExp>=2;}},
+        {label:"Willing to return home for at least 2 years after the award", test:function(d){return d.returnHome===true;}}
+      ]
+    },
+    {
+      letter:'G', origin:'International',
+      name:"Fulbright-Nehru Master's Fellowship (USA)",
+      desc:"USIEF-administered fellowship for Indian professionals to pursue a fully-funded Master's degree in the US.",
+      benefit:"Full tuition, living stipend, airfare and health insurance for a Master's degree in the US.",
+      deadline:"Nomination cycle typically opens April – May 2026",
+      process:["Apply through the USIEF online application portal","Submit transcripts, SOP and 3 letters of recommendation","Appear for a screening test and interview if shortlisted","Attend the pre-departure orientation once selected"],
+      note:"Must commit to returning to India after completing the fellowship.",
+      link:"https://www.usief.org.in/fulbright-fellowships/fellowships-for-indian-citizen/fulbright-nehru-masters-fellowships/",
+      sourceType:"Official — bi-national commission site",
+      sourceNote:"Direct site of USIEF, the India-US commission that administers this fellowship.",
+      criteria:[
+        {label:"Indian citizen", test:function(d){return d.nationality==='india';}},
+        {label:"Equivalent of a US Bachelor's degree with 55% aggregate or above", test:function(d){return d.degreeCompleted===true && d.pctCurrent>=55;}},
+        {label:"At least 3 years of full-time, paid, relevant work experience", test:function(d){return d.workExp>=3;}},
+        {label:"Not holding, or enrolled in, a US degree programme", test:function(d){return d.usDegree===false;}},
+        {label:"Studying / applying in an eligible field", test:function(d){return FULBRIGHT_FIELDS.indexOf(d.fieldCategory)!==-1;}},
+        {label:"Demonstrated leadership and community involvement", test:function(d){return d.leadership===true;}}
+      ]
+    },
+    {
+      letter:'H', origin:'International',
+      name:"Erasmus Mundus Joint Master's (EU)",
+      desc:"EU-funded joint Master's delivered across at least two European countries, open to students of all nationalities.",
+      benefit:"Full tuition, a monthly stipend of about €1,400, plus travel and installation costs across 2–3 EU countries.",
+      deadline:"Typically December – January, varies by programme",
+      process:["Choose an EMJM programme from the Erasmus+ catalogue","Apply directly to the consortium with transcripts and English test scores","Attend an interview if shortlisted by the consortium","Complete visa and mobility arrangements for each study country"],
+      note:"Open to applicants of all nationalities.",
+      link:"https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+      sourceType:"Official — EU agency catalogue",
+      sourceNote:"Run by EACEA, the EU executive agency for Erasmus+; each programme's own consortium site handles the actual application.",
+      criteria:[
+        {label:"Recognized undergraduate degree (or graduating before the programme starts)", test:function(d){return d.degreeCompleted===true;}},
+        {label:"English proficiency: IELTS 6.5+ or TOEFL iBT 90+", test:function(d){return (d.examIELTS && d.scoreIELTS && d.scoreIELTS>=6.5) || (d.examTOEFL && d.scoreTOEFL && d.scoreTOEFL>=90);}},
+        {label:"Not lived / studied / worked in an EU country for more than 12 months in the last 5 years", test:function(d){return d.euResidency===false;}}
+      ]
+    },
+    {
+      letter:'I', origin:'Indian',
+      name:"CGC Landran EMPOWER Scholarship",
+      desc:"Merit scholarship at Chandigarh Group of Colleges, Landran, for high-scoring board or JEE Main candidates.",
+      benefit:"Up to 100% tuition waiver.",
+      deadline:"Rolling, ahead of each admission cycle",
+      process:["Apply for admission at CGC Landran","Submit Class 12 board marksheet or JEE Main scorecard","EMPOWER scholarship is auto-applied on meeting the cutoff","Waiver is confirmed at the time of fee payment"],
+      note:"Simplified for this demo to board percentage and JEE Main score only (original scheme also accepts NEET percentile).",
+      link:"https://www.cgc.edu.in/scholarship-2026",
+      sourceType:"Official — institution website",
+      sourceNote:"Direct scholarship page on CGC Landran's own site.",
+      criteria:[
+        {label:"Class 12 board percentage of 95% or above, OR JEE Main percentile of 95 or above", test:function(d){
+          return d.pct12>=95 || (d.examJEEMain && d.rankJEEMain!==null && d.rankJEEMain>=95);
+        }}
+      ]
+    },
+    {
+      letter:'J', origin:'Indian',
+      name:"JK Lakshmipat University (JKLU) Merit Scholarship",
+      desc:"Tuition-waiver scholarship at JKLU, Jaipur, based on board results or JEE Main performance.",
+      benefit:"25–50% tuition waiver.",
+      deadline:"Rolling, ahead of each admission cycle",
+      process:["Apply for admission at JKLU","Submit Class 12 board marksheet or JEE Main scorecard","Scholarship tier is assessed against the merit cutoff","Waiver percentage is confirmed with the admission offer"],
+      note:"Simplified for this demo to board percentage and JEE Main score only (original scheme also accepts CUET percentile).",
+      link:"https://www.jklu.edu.in/scholarship",
+      sourceType:"Official — institution website",
+      sourceNote:"Direct scholarship page on JKLU's own site.",
+      criteria:[
+        {label:"Class 12 board percentage of 75% or above, OR JEE Main percentile of 75 or above", test:function(d){
+          return d.pct12>=75 || (d.examJEEMain && d.rankJEEMain!==null && d.rankJEEMain>=75);
+        }}
+      ]
+    },
+    {
+      letter:'K', origin:'Indian',
+      name:"Anant National University Merit Scholarship",
+      desc:"Scholarship at Anant National University, Ahmedabad, for strong board or JEE Main performers.",
+      benefit:"Up to 100% tuition plus hostel fees.",
+      deadline:"Rolling, ahead of each admission cycle",
+      process:["Apply for admission at Anant National University","Submit Class 12 board marksheet or JEE Main scorecard","Scholarship award is assessed against the merit cutoff","Award is confirmed with the admission offer"],
+      note:"Simplified for this demo to board percentage and JEE Main score only (original scheme also accepts UCEED/NID/NIFT rank).",
+      link:"https://anu.edu.in/",
+      sourceType:"Official — institution website",
+      sourceNote:"Anant National University's own site (anu.edu.in) — check the current admissions section for the scholarship page, as it moves between intake cycles.",
+      criteria:[
+        {label:"Class 12 board percentage of 90% or above, OR JEE Main percentile of 90 or above", test:function(d){
+          return d.pct12>=90 || (d.examJEEMain && d.rankJEEMain!==null && d.rankJEEMain>=90);
+        }}
+      ]
+    },
+    {
+      letter:'L', origin:'Indian',
+      name:"Adani Gyan Jyoti Scholarship",
+      desc:"Adani Foundation award supporting meritorious students through top-tier entrance exam performance.",
+      benefit:"Up to ₹3.5 lakh per year.",
+      deadline:"Rolling, ahead of each academic year",
+      process:["Apply on the Adani Gyan Jyoti Scholarship portal","Submit your JEE Main scorecard and Class 12 marksheet","Application is screened against the merit cutoff","Selected candidates are notified before the term begins"],
+      note:"Simplified for this demo to board percentage and JEE Main score only (original scheme also accepts NEET/CLAT rank and an income cap).",
+      link:"https://www.buddy4study.com/page/adani-gyan-jyoti-scholarship",
+      sourceType:"Third-party partner platform — not Adani's own domain",
+      sourceNote:"Adani Foundation runs this scholarship through Buddy4Study rather than a page on its own site — worth double-checking against adanifoundation.org before applying.",
+      criteria:[
+        {label:"Class 12 board percentage of 85% or above, OR JEE Main percentile of 90 or above", test:function(d){
+          return d.pct12>=85 || (d.examJEEMain && d.rankJEEMain!==null && d.rankJEEMain>=90);
+        }}
+      ]
+    }
+  ];
+
+  // ---------- Helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    $(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function withLoading(ms, fn){
+    var overlay = $('loadingOverlay');
+    overlay.classList.add('show');
+    window.setTimeout(function(){
+      fn();
+      window.setTimeout(function(){ overlay.classList.remove('show'); }, 120);
+    }, ms);
+  }
+  function setBtnLoading(btn, on){
+    if(!btn) return;
+    btn.classList.toggle('is-loading', !!on);
+    btn.disabled = !!on;
+  }
+  function showError(boxId, msg){
+    var box = $(boxId);
+    box.textContent = msg;
+    box.classList.add('show');
+  }
+  function clearError(boxId){
+    var box = $(boxId);
+    box.textContent='';
+    box.classList.remove('show');
+  }
+  function markInvalid(el, invalid){
+    if(!el) return;
+    el.classList.toggle('field-error', !!invalid);
+  }
+  function calcAge(dobStr){
+    if(!dobStr) return null;
+    var d = new Date(dobStr);
+    if(isNaN(d.getTime())) return null;
+    var now = new Date();
+    var age = now.getFullYear() - d.getFullYear();
+    var m = now.getMonth() - d.getMonth();
+    if(m<0 || (m===0 && now.getDate()<d.getDate())) age--;
+    return age;
+  }
+
+  // ---------- Register screen ----------
+  $('btnRegisterNext').addEventListener('click', function(){
+    clearError('regError');
+    var name = $('regName').value.trim();
+    var country = $('regCountry').value.trim();
+    var gender = $('regGender').value;
+    var pw = $('regPassword').value;
+    var missing = [];
+    markInvalid($('regName'), !name); if(!name) missing.push('full name');
+    markInvalid($('regCountry'), !country); if(!country) missing.push('country');
+    markInvalid($('regGender'), !gender); if(!gender) missing.push('gender');
+    markInvalid($('regPassword'), !pw); if(!pw) missing.push('password');
+    if(missing.length){
+      showError('regError','Please fill in: '+missing.join(', ')+'.');
+      return;
+    }
+    session.name=name; session.country=country; session.gender=gender; session.password=pw;
+
+    setBtnLoading($('btnRegisterNext'), true);
+    withLoading(650, function(){
+      setBtnLoading($('btnRegisterNext'), false);
+      // prefill form step 1 with registration info
+      $('pFullName').value = name;
+      $('pGender').value = gender;
+      $('pNationality').value = country;
+      $('headerRef').textContent = name;
+
+      showScreen('screen-form');
+    });
+  });
+
+  // ---------- Phone OTP verification ----------
+  function genOtpCode(){
+    return String(Math.floor(100000 + Math.random()*900000));
+  }
+  function otpBoxes(){ return Array.prototype.slice.call(document.querySelectorAll('.otp-box')); }
+  function otpBoxesValue(){ return otpBoxes().map(function(b){ return b.value.trim(); }).join(''); }
+  function clearOtpBoxes(){
+    otpBoxes().forEach(function(b){ b.value=''; });
+  }
+  function showOtpError(msg){
+    var el = $('otpError');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+  function clearOtpError(){
+    var el = $('otpError');
+    el.textContent='';
+    el.classList.remove('show');
+  }
+  function startResendTimer(){
+    var seconds = 30;
+    var btn = $('btnResendOtp');
+    btn.disabled = true;
+    btn.textContent = 'Resend code ('+seconds+'s)';
+    if(otpState.resendTimer) window.clearInterval(otpState.resendTimer);
+    otpState.resendTimer = window.setInterval(function(){
+      seconds--;
+      if(seconds<=0){
+        window.clearInterval(otpState.resendTimer);
+        btn.disabled = false;
+        btn.textContent = 'Resend code';
+      }else{
+        btn.textContent = 'Resend code ('+seconds+'s)';
+      }
+    }, 1000);
+  }
+  function firebaseReady(){
+    return OTP_CONFIG.mode==='firebase' && OTP_CONFIG.firebaseConfig.apiKey!=='YOUR_API_KEY';
+  }
+  function loadFirebaseSdk(cb){
+    if(window.firebase && window.firebase.auth){ cb(); return; }
+    var s1 = document.createElement('script');
+    s1.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js';
+    s1.onload = function(){
+      var s2 = document.createElement('script');
+      s2.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js';
+      s2.onload = cb;
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  }
+  function sendOtp(){
+    var phone = $('pPhone').value.trim();
+    if(!phone){ markInvalid($('pPhone'), true); return; }
+    markInvalid($('pPhone'), false);
+    clearOtpError();
+    setBtnLoading($('btnSendOtp'), true);
+
+    if(firebaseReady()){
+      loadFirebaseSdk(function(){
+        try{
+          if(!firebase.apps.length) firebase.initializeApp(OTP_CONFIG.firebaseConfig);
+          if(!window.__recaptchaVerifier){
+            window.__recaptchaVerifier = new firebase.auth.RecaptchaVerifier('btnSendOtp', {size:'invisible'}, firebase.app());
+          }
+          firebase.auth().signInWithPhoneNumber(phone, window.__recaptchaVerifier).then(function(confirmationResult){
+            otpState.confirmationResult = confirmationResult;
+            setBtnLoading($('btnSendOtp'), false);
+            $('otpMsg').innerHTML = 'A 6-digit code was sent via SMS to <b>'+phone+'</b>.';
+            $('otpPanel').style.display='block';
+            clearOtpBoxes();
+            otpBoxes()[0].focus();
+            startResendTimer();
+          }).catch(function(err){
+            setBtnLoading($('btnSendOtp'), false);
+            showError('formError', 'Could not send SMS: '+err.message);
+          });
+        }catch(err){
+          setBtnLoading($('btnSendOtp'), false);
+          showError('formError', 'Firebase setup error: '+err.message);
+        }
+      });
+      return;
+    }
+
+    // Demo mode — no SMS gateway connected. Simulates network latency, then
+    // reveals the generated code on-screen so the flow can be fully tested.
+    window.setTimeout(function(){
+      otpState.code = genOtpCode();
+      setBtnLoading($('btnSendOtp'), false);
+      $('otpMsg').innerHTML = 'A 6-digit code was "sent" to <b>'+phone+'</b>. ' +
+        '<br><span class="otp-demo-code">Demo mode — code: '+otpState.code+'</span> ' +
+        '<span style="color:var(--ink-soft);">(no SMS gateway connected — see notes below to send real SMS)</span>';
+      $('otpPanel').style.display='block';
+      clearOtpBoxes();
+      otpBoxes()[0].focus();
+      startResendTimer();
+    }, 800);
+  }
+  function verifyOtp(){
+    var entered = otpBoxesValue();
+    clearOtpError();
+    if(entered.length!==6){ showOtpError('Enter all 6 digits.'); return; }
+    setBtnLoading($('btnVerifyOtp'), true);
+
+    var finish = function(ok, msg){
+      setBtnLoading($('btnVerifyOtp'), false);
+      if(!ok){ showOtpError(msg || 'Incorrect code. Please try again.'); return; }
+      session.phoneVerified = true;
+      session.phone = $('pPhone').value.trim();
+      $('pPhone').disabled = true;
+      markInvalid($('pPhone'), false);
+      $('otpPanel').style.display='none';
+      document.querySelector('.otp-verify-row').style.display='none';
+      $('phoneVerifiedBadge').style.display='inline-flex';
+      if(otpState.resendTimer) window.clearInterval(otpState.resendTimer);
+    };
+
+    if(firebaseReady() && otpState.confirmationResult){
+      otpState.confirmationResult.confirm(entered).then(function(){
+        finish(true);
+      }).catch(function(){
+        finish(false, 'Incorrect code. Please try again.');
+      });
+    }else{
+      window.setTimeout(function(){
+        finish(entered===otpState.code);
+      }, 350);
+    }
+  }
+
+  $('btnSendOtp').addEventListener('click', sendOtp);
+  $('btnVerifyOtp').addEventListener('click', verifyOtp);
+  $('btnResendOtp').addEventListener('click', function(){ if(!this.disabled) sendOtp(); });
+  $('btnChangeNumber').addEventListener('click', function(){
+    session.phoneVerified = false;
+    $('pPhone').disabled = false;
+    $('phoneVerifiedBadge').style.display='none';
+    document.querySelector('.otp-verify-row').style.display='flex';
+    $('otpPanel').style.display='none';
+    $('pPhone').focus();
+  });
+  otpBoxes().forEach(function(box, i){
+    box.addEventListener('input', function(){
+      box.value = box.value.replace(/[^0-9]/g,'').slice(0,1);
+      if(box.value && otpBoxes()[i+1]) otpBoxes()[i+1].focus();
+    });
+    box.addEventListener('keydown', function(e){
+      if(e.key==='Backspace' && !box.value && otpBoxes()[i-1]) otpBoxes()[i-1].focus();
+    });
+    box.addEventListener('paste', function(e){
+      var text = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g,'');
+      if(text.length){
+        e.preventDefault();
+        otpBoxes().forEach(function(b,idx){ b.value = text[idx] || ''; });
+        var next = otpBoxes()[Math.min(text.length,5)];
+        if(next) next.focus();
+      }
+    });
+  });
+
+  // ---------- Multi-step form ----------
+  var currentStep = 1;
+  function goToStep(n){
+    document.querySelectorAll('.form-step').forEach(function(s){
+      s.style.display = (parseInt(s.getAttribute('data-step'),10)===n) ? '' : 'none';
+    });
+    document.querySelectorAll('.rail-step').forEach(function(r){
+      var rs = parseInt(r.getAttribute('data-step'),10);
+      r.classList.toggle('active', rs===n);
+      r.classList.toggle('done', rs<n);
+    });
+    currentStep = n;
+    clearError('formError');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function validateStep1(){
+    var missing=[];
+    var fields = [['pFullName','full name'],['pDob','date of birth'],['pGender','gender'],['pPhone','phone'],['pEmail','email'],['pNationality','nationality']];
+    fields.forEach(function(f){
+      var el = $(f[0]);
+      var bad = !el.value.trim();
+      markInvalid(el, bad);
+      if(bad) missing.push(f[1]);
+    });
+    if($('pPhone').value.trim() && !session.phoneVerified){
+      markInvalid($('pPhone'), true);
+      missing.push('phone verification (tap "Verify" and enter the code)');
+    }
+    return missing;
+  }
+  function validateStep2(){
+    var missing=[];
+    var fields = [['aStage','current stage'],['aInstitution','institution name'],['aFieldCategory','course / field category'],['aCourse','specific course / branch'],['aPctCurrent','current percentage / aggregate']];
+    fields.forEach(function(f){
+      var el = $(f[0]);
+      var bad = !el.value.toString().trim();
+      markInvalid(el, bad);
+      if(bad) missing.push(f[1]);
+    });
+    return missing;
+  }
+  function validateStep4(){
+    var missing=[];
+    var el = $('fIncome');
+    var bad = el.value==='';
+    markInvalid(el, bad);
+    if(bad) missing.push('annual family income');
+    return missing;
+  }
+
+  $('toStep2').addEventListener('click', function(){
+    var missing = validateStep1();
+    if(missing.length){ showError('formError','Please complete: '+missing.join(', ')+'.'); return; }
+    setBtnLoading($('toStep2'), true);
+    withLoading(400, function(){ setBtnLoading($('toStep2'), false); goToStep(2); });
+  });
+  $('toStep1').addEventListener('click', function(){ goToStep(1); });
+  $('toStep3').addEventListener('click', function(){
+    var missing = validateStep2();
+    if(missing.length){ showError('formError','Please complete: '+missing.join(', ')+'.'); return; }
+    setBtnLoading($('toStep3'), true);
+    withLoading(400, function(){ setBtnLoading($('toStep3'), false); goToStep(3); });
+  });
+  $('toStep2b').addEventListener('click', function(){ goToStep(2); });
+  $('toStep4').addEventListener('click', function(){
+    setBtnLoading($('toStep4'), true);
+    withLoading(300, function(){ setBtnLoading($('toStep4'), false); goToStep(4); });
+  });
+  $('toStep3b').addEventListener('click', function(){ goToStep(3); });
+
+  document.querySelectorAll('.exam-item input[type=checkbox]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var scoreInput = $(cb.getAttribute('data-score'));
+      scoreInput.disabled = !cb.checked;
+      if(!cb.checked) scoreInput.value='';
+    });
+  });
+
+  $('btnSubmitApp').addEventListener('click', function(){
+    var missing = validateStep4();
+    if(missing.length){ showError('formError','Please complete: '+missing.join(', ')+'.'); return; }
+    setBtnLoading($('btnSubmitApp'), true);
+    withLoading(900, function(){
+      setBtnLoading($('btnSubmitApp'), false);
+      submitApplication();
+    });
+  });
+
+  // ---------- Collect data ----------
+  function collectData(){
+    var dob = $('pDob').value;
+    var age = calcAge(dob);
+    var stage = $('aStage').value;
+    var degreeCompleted = (stage==='UG-2' || stage==='PG' || stage==='Doctoral');
+
+    return {
+      name: $('pFullName').value.trim() || session.name,
+      gender: $('pGender').value || session.gender,
+      nationality: ($('pNationality').value.trim() || session.country).toLowerCase(),
+      domicile: $('pDomicile').value.trim(),
+      idType: $('pIdType').value,
+      age: age,
+
+      stage: stage,
+      mode: $('aMode').value,
+      fieldCategory: $('aFieldCategory').value,
+      course: $('aCourse').value.trim(),
+      year: parseFloat($('aYear').value) || 0,
+      pct12: parseFloat($('aPct12').value) || 0,
+      pctCurrent: parseFloat($('aPctCurrent').value) || 0,
+      top1Percent: $('aTop1Percent').checked,
+      eliteInstitute: $('aEliteInstitute').checked,
+      talentScholar: $('aTalentScholar').checked,
+      firstGen: $('aFirstGen').checked,
+      degreeCompleted: degreeCompleted,
+
+      examJEEMain: $('examJEEMain').checked, rankJEEMain: parseFloat($('rankJEEMain').value) || null,
+      examJEEAdv: $('examJEEAdv').checked, rankJEEAdv: parseFloat($('rankJEEAdv').value) || null,
+      examNEET: $('examNEET').checked, rankNEET: parseFloat($('rankNEET').value) || null,
+      examCLAT: $('examCLAT').checked, rankCLAT: parseFloat($('rankCLAT').value) || null,
+      examIELTS: $('examIELTS').checked, scoreIELTS: parseFloat($('scoreIELTS').value) || null,
+      examTOEFL: $('examTOEFL').checked, scoreTOEFL: parseFloat($('scoreTOEFL').value) || null,
+
+      income: parseFloat($('fIncome').value),
+      incomeCert: $('fIncomeCert').checked,
+      category: $('fCategory').value,
+      admissionInstitute: $('fAdmissionInstitute').value,
+      otherScholarship: $('fOtherScholarship').checked,
+      workExp: parseFloat($('fWorkExp').value) || 0,
+      leadership: $('fLeadership').checked,
+      usDegree: $('fUSDegree').checked,
+      returnHome: $('fReturnHome').checked,
+      euResidency: $('fEUResidency').checked
+    };
+  }
+
+  function genRef(){
+    var yr = new Date().getFullYear();
+    var num = Math.floor(100000 + Math.random()*899999);
+    return 'SSY-'+yr+'-'+num;
+  }
+
+  // ---------- Matching + results ----------
+  function submitApplication(){
+    var data = collectData();
+
+    var ref = genRef();
+    $('refNumber').textContent = ref;
+    $('headerRef').textContent = ref;
+    $('resName').textContent = data.name || session.name;
+    if(session.phoneVerified && session.phone){
+      $('resPhone').textContent = session.phone;
+      $('resPhoneLine').style.display='block';
+    }
+
+    var listEl = $('scholarshipList');
+    listEl.innerHTML='';
+    var qualifyCount = 0;
+
+    SCHOLARSHIPS.forEach(function(s){
+      var metCount=0;
+      var critHtml = s.criteria.map(function(c){
+        var met = !!c.test(data);
+        if(met) metCount++;
+        return '<li class="'+(met?'met':'unmet')+'">'+c.label+'</li>';
+      }).join('');
+      var eligible = metCount === s.criteria.length;
+      if(eligible) qualifyCount++;
+
+      var processHtml = s.process.map(function(p){ return '<li>'+p+'</li>'; }).join('');
+      var noteHtml = s.note ? ('<dt>Note</dt><dd>'+s.note+'</dd>') : '';
+      var isPartner = /third-party/i.test(s.sourceType||'');
+      var domainLabel = '';
+      try{ domainLabel = new URL(s.link).hostname.replace(/^www\./,''); }catch(e){ domainLabel = s.link; }
+      var sourceHtml = s.link ? (
+        '<dt>Official source</dt><dd>'+
+          '<a class="source-link" href="'+s.link+'" target="_blank" rel="noopener noreferrer">'+domainLabel+' ↗</a>'+
+          '<span class="source-badge '+(isPartner?'source-badge--partner':'source-badge--official')+'">'+s.sourceType+'</span>'+
+          (s.sourceNote ? '<span class="source-caveat">'+s.sourceNote+'</span>' : '')+
+        '</dd>'
+      ) : '';
+
+      var card = document.createElement('div');
+      card.className='sch-card';
+      card.innerHTML =
+        '<div class="sch-tags"><span class="tag letter">'+s.letter+'</span><span class="tag origin">'+s.origin+'</span></div>'+
+        '<div class="sch-top">'+
+          '<div><h2 class="sch-name">'+s.name+'</h2><p class="sch-desc">'+s.desc+'</p></div>'+
+          '<div class="stamp '+(eligible?'eligible':'hold')+'">'+(eligible?'Eligible':'Not Eligible')+'</div>'+
+        '</div>'+
+        '<div class="sch-grid">'+
+          '<div><ul class="crit-list">'+critHtml+'</ul></div>'+
+          '<dl class="meta-block">'+
+            '<dt>Benefit</dt><dd>'+s.benefit+'</dd>'+
+            '<dt>Deadline</dt><dd>'+s.deadline+'</dd>'+
+            '<dt>Application process</dt><dd><ol>'+processHtml+'</ol></dd>'+
+            noteHtml+
+            sourceHtml+
+          '</dl>'+
+        '</div>';
+      listEl.appendChild(card);
+    });
+
+    $('qualifyCount').textContent = qualifyCount + ' of ' + SCHOLARSHIPS.length;
+
+    var deadlineListEl = $('deadlineList');
+    deadlineListEl.innerHTML = SCHOLARSHIPS.map(function(s){
+      return '<li class="deadline-item">'+
+        '<span class="deadline-name"><span class="tag letter">'+s.letter+'</span>'+s.name+'</span>'+
+        '<span class="deadline-date">'+s.deadline+'</span>'+
+      '</li>';
+    }).join('');
+
+    showScreen('screen-results');
+  }
+
+  $('btnStartOver').addEventListener('click', function(){
+    window.location.reload();
+  });
+
+})();
+</script>
+</body>
+</html>
